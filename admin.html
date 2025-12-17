@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Panel</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* Admin-only small styles */
+    .login-box {
+      max-width: 320px;
+      margin: 80px auto;
+      background: #fff;
+      padding: 20px;
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+      text-align: center;
+    }
+
+    .login-box input {
+      width: 100%;
+      padding: 12px;
+      margin: 10px 0;
+      border-radius: 12px;
+      border: 2px solid #ddd;
+      font-size: 15px;
+    }
+
+    .login-box button {
+      width: 100%;
+      padding: 12px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, #ff5722, #ff7043);
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .admin-panel {
+      display: none;
+      margin: 15px;
+    }
+  </style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="login-box" id="loginBox">
+  <h2>🔐 Admin Login</h2>
+  <input type="password" id="adminPass" placeholder="Enter admin password">
+  <button onclick="login()">Login</button>
+</div>
+
+<!-- ADMIN PANEL -->
+<div class="admin-panel" id="adminPanel">
+  <header class="header">
+    <h1>📋 Live Orders</h1>
+  </header>
+
+  <section class="menu" id="orders"></section>
+</div>
+
+<script>
+function login() {
+  const pass = document.getElementById("adminPass").value;
+
+  if (pass === "admin123") {
+    document.getElementById("loginBox").style.display = "none";
+    document.getElementById("adminPanel").style.display = "block";
+    loadOrders();
+  } else {
+    alert("Wrong password");
+  }
+}
+
+function loadOrders() {
+  const orders = JSON.parse(localStorage.getItem("orders")) || [];
+  const box = document.getElementById("orders");
+  box.innerHTML = "";
+
+  if (orders.length === 0) {
+    box.innerHTML = "<p>No orders yet</p>";
+    return;
+  }
+
+  orders.forEach(o => {
+    const div = document.createElement("div");
+    div.className = "menu-item";
+    div.innerHTML = `
+      <div>
+        <strong>Order #${o.id}</strong><br>
+        Items: ${Object.keys(o.items || {}).join(", ")}<br>
+        Total: ₹${o.total}<br>
+        Payment: ${o.payment}<br>
+        Table: ${o.table}<br>
+        Status: ${o.status || "Pending"}
+      </div>
+    `;
+    box.appendChild(div);
+  });
+}
+
+setInterval(() => {
+  if (document.getElementById("adminPanel").style.display === "block") {
+    loadOrders();
+  }
+}, 2000);
+</script>
+
+</body>
+</html>
